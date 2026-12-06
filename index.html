@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NATAL ATLAS — a precise natal chart calculator</title>
+<meta name="description" content="A natal chart calculator built on a JPL-grade ephemeris: tropical or sidereal positions, 14 house systems, Chiron, nodes, aspects and an honest disclaimer about astrology." />
+<meta name="color-scheme" content="dark" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23090d18'/><circle cx='32' cy='32' r='22' fill='none' stroke='%23d9b96a' stroke-width='2'/><circle cx='32' cy='32' r='4' fill='%23d9b96a'/><path d='M32 10v6M32 48v6M10 32h6M48 32h6' stroke='%238fb4d9' stroke-width='2'/></svg>" />
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top">NATAL<span>ATLAS</span></a>
+    <nav>
+      <a href="#calculator">Calculator</a>
+      <a href="#method">Method</a>
+      <a href="#accuracy">Accuracy</a>
+      <a href="https://github.com/foxgray1101-ship-it/natal-chart" rel="noopener">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">A precise natal chart calculator</p>
+      <h1>Every chart is an argument<br><em>about a moment.</em></h1>
+      <p class="lede">Enter a birth date, time, and place. Planetary positions come from a JPL-grade ephemeris accurate to a fraction of an arcsecond; houses and aspects follow standard astrological conventions. The astronomy is precise. The astrology is not science — and this page says so.</p>
+      <p class="hero-note">Tropical or sidereal · 14 house systems · Chiron · true node · aspects · wheel</p>
+    </div>
+  </section>
+
+  <section id="calculator" class="calc">
+    <div class="wrap">
+      <form id="form" class="panel" novalidate>
+        <div class="panel-head">
+          <span class="step">01</span>
+          <h2>Birth data</h2>
+          <span class="panel-sub">Local civil time at the place of birth</span>
+        </div>
+
+        <div class="grid three">
+          <label class="field">
+            <span>Name <i>optional</i></span>
+            <input id="name" type="text" autocomplete="name" placeholder="e.g. Ada Lovelace" />
+          </label>
+          <label class="field">
+            <span>Date of birth</span>
+            <input id="date" type="date" required min="1550-01-01" max="2650-12-31" />
+          </label>
+          <label class="field">
+            <span>Time of birth</span>
+            <input id="time" type="time" value="12:00" step="60" required />
+          </label>
+        </div>
+
+        <label class="check">
+          <input id="unknown" type="checkbox" />
+          <span>Birth time unknown — use 12:00 local time. The Ascendant and house cusps will be approximate.</span>
+        </label>
+
+        <div class="field place-field">
+          <span>Place of birth</span>
+          <input id="place" type="text" autocomplete="off" placeholder="Start typing a city — e.g. Lisbon, Kyoto, Lagos…" aria-autocomplete="list" aria-controls="place-results" />
+          <div id="place-results" class="place-results" role="listbox" hidden></div>
+          <p id="place-chosen" class="place-chosen" hidden></p>
+        </div>
+
+        <details class="manual">
+          <summary>Coordinates &amp; time zone</summary>
+          <div class="grid three">
+            <label class="field">
+              <span>Latitude</span>
+              <input id="lat" type="number" step="any" min="-90" max="90" placeholder="40.7128" />
+            </label>
+            <label class="field">
+              <span>Longitude <i>east positive</i></span>
+              <input id="lon" type="number" step="any" min="-180" max="180" placeholder="-74.0060" />
+            </label>
+            <label class="field">
+              <span>IANA time zone</span>
+              <input id="tz" type="text" list="tzlist" placeholder="America/New_York" autocomplete="off" />
+              <datalist id="tzlist"></datalist>
+            </label>
+          </div>
+          <p class="tiny">Historical offsets come from the browser's IANA time-zone data. Before standard time was adopted (largely the 1880s), local mean time may differ by several minutes.</p>
+        </details>
+
+        <div class="grid three">
+          <label class="field">
+            <span>House system</span>
+            <select id="houses">
+              <option value="placidus" selected>Placidus</option>
+              <option value="whole">Whole Sign</option>
+              <option value="equal">Equal</option>
+              <option value="porphyry">Porphyry</option>
+              <option value="koch">Koch</option>
+              <option value="regiomontanus">Regiomontanus</option>
+              <option value="campanus">Campanus</option>
+              <option value="alcabitius">Alcabitius</option>
+              <option value="topocentric">Topocentric</option>
+              <option value="morinus">Morinus</option>
+              <option value="meridian">Meridian</option>
+              <option value="vehlow">Vehlow</option>
+              <option value="equal-mc">Equal from MC</option>
+              <option value="equal-aries">Equal from Aries</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Zodiac</span>
+            <select id="zodiac">
+              <option value="tropical" selected>Tropical (equinox of date)</option>
+              <option value="sidereal">Sidereal — Lahiri</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Node</span>
+            <select id="node">
+              <option value="true" selected>True node</option>
+              <option value="mean">Mean node</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="submit" class="btn primary" type="submit">Calculate chart</button>
+          <button id="example" class="btn ghost" type="button">Try an example</button>
+          <span id="status" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="tiny form-note">The calculator runs entirely in your browser. Nothing is sent to a server.</p>
+      </form>
+    </div>
+  </section>
+
+  <section id="results" class="results" hidden aria-live="polite"></section>
+
+  <section id="method" class="prose">
+    <div class="wrap">
+      <p class="kicker">Method</p>
+      <h2>What is precise here — and what is not</h2>
+      <div class="prose-grid">
+        <div>
+          <h3>The astronomy</h3>
+          <p>Planetary positions are geocentric apparent ecliptic longitudes of date, computed with <a href="https://github.com/intellecat/ephemera" rel="noopener">Ephemera</a>, an MIT-licensed WebAssembly ephemeris. The 0.2″ data set is used, accurate to roughly a fraction of an arcsecond against NASA JPL DE440 over 1550–2650. Chiron and the lunar nodes are included. Houses use the Swiss Ephemeris house algorithms, including Placidus, Koch, Regiomontanus, Campanus, Whole Sign and others.</p>
+          <p>Birth time is converted from local civil time to UTC using the browser's IANA time-zone database, including historical daylight-saving rules. Coordinates come from a GeoNames city database, or from your own latitude and longitude.</p>
+        </div>
+        <div>
+          <h3>The astrology</h3>
+          <p>Astrology has no validated scientific mechanism. Controlled studies have not shown that natal charts predict personality, events, or outcomes better than chance. The wheel, signs, houses and aspects here are computed according to traditional conventions, but their <em>meanings</em> are interpretive, not empirical.</p>
+          <p>You can use this as an accurate ephemeris and a well-made chart drawing, as a tool for studying the tradition, or simply as an interesting object. It should not be used for medical, financial, or life decisions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="accuracy" class="prose alt">
+    <div class="wrap">
+      <p class="kicker">Accuracy notes</p>
+      <h2>Limits that actually matter</h2>
+      <div class="prose-grid">
+        <div>
+          <h3>Time and place</h3>
+          <p>A four-minute error in birth time moves the Ascendant by about one degree; a one-degree error can move house cusps by more. If the birth time is unknown, treat the Ascendant and house placements as illustrative; Whole Sign houses are less sensitive to the exact time.</p>
+          <p>Historical time-zone data is good but not perfect. Before standard time, cities used local mean time; a birth certificate's clock time may not match the IANA zone's historical offset exactly.</p>
+        </div>
+        <div>
+          <h3>What is computed</h3>
+          <p>Longitudes are apparent, geocentric, and referred to the true equinox of date. Retrograde motion is derived from the instantaneous longitude speed. Aspects use fixed orbs and do not include midpoints, harmonics, antiscia, or declination parallels.</p>
+          <p>Sidereal charts subtract the Lahiri ayanamsa from tropical longitudes and cusps. The house division itself is still computed from the tropical geometry, then shifted, which is standard practice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>
+      <p><strong>NATAL ATLAS</strong> — an independent calculator. Ephemeris: <a href="https://github.com/intellecat/ephemera" rel="noopener">Ephemera</a> (MIT), 0.2″ against JPL DE440. City data: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0).</p>
+      <p class="tiny">Astrology is not scientifically validated. This tool is for study and curiosity, not advice.</p>
+    </div>
+    <div class="tiny"><a href="#top">Back to top ↑</a></div>
+  </div>
+</footer>
+
+<noscript><p class="noscript">This calculator needs JavaScript to compute the chart in your browser.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
